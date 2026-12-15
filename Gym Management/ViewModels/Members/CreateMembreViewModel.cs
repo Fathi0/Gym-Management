@@ -5,6 +5,9 @@ namespace Gym_Management.ViewModels.Members
 {
     public class CreateMembreViewModel
     {
+        [Required(ErrorMessage = "Profile Photo Is Required")]
+        [Display(Name = "Profile Photo")]
+        public IFormFile PhotoFile { get; set; }
         [Required(ErrorMessage = "Name is Required")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Name Must Be Between 3 and 50 chars")]
         [RegularExpression(@"^[a-zA-Z\s]+$", ErrorMessage = "Name can only contain letters amd spaces")]

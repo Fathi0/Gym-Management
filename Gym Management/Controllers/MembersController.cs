@@ -7,10 +7,15 @@ namespace Gym_Management.Controllers
     public class MembersController :Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachmentService;
 
-        public MembersController(IMemberService memberService)
+        public MembersController(
+            IMemberService memberService,
+            IAttachmentService attachmentService
+            )
         {
             this._memberService = memberService;
+            this._attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
@@ -94,6 +99,15 @@ namespace Gym_Management.Controllers
                 TempData["ErrorMessage"] = "Faild To Deleted";
             }
             return RedirectToAction("Index");
+        }
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id,CancellationToken ct = default)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+           var file =  _attachmentService.GetFile(photo, "MembersPhotos");
+            if (file is null) return NotFound();
+            return File(file.Value.Stream, file.Value.ContentType);
         }
     }
 }

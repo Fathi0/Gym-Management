@@ -8,6 +8,8 @@
         public DateTime EndDate { get; set; }
         public int TrainerId { get; set; }
         public Trainer Trainer { get; set; }
-
+        public string Status => StartDate > DateTime.Now ? "Upcoming"
+            : EndDate > DateTime.Now ? "Active"
+            : "Completed";
     }
 }

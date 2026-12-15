@@ -11,25 +11,36 @@ namespace Gym_Management.Services.Classes
         private readonly IMemberRepository _memberRepository;
         private readonly IMemberShipRepository _memberShipRepository;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
 
         public MemberService(
             IMemberRepository memberRepository,
             IMemberShipRepository memberShipRepository,
-            IMapper mapper
+            IMapper mapper,
+            IAttachmentService attachmentService
             
             )
         {
             _memberRepository = memberRepository;
             this._memberShipRepository = memberShipRepository;
             this._mapper = mapper;
+            this._attachmentService = attachmentService;
         }
 
         public async Task<bool> createMemberAsync(CreateMembreViewModel createMember, CancellationToken ct = default)
         {
             if (await _memberRepository.AnyAsync(M => M.Email == createMember.Email)) return false;
             if (await _memberRepository.AnyAsync(M => M.Phone == createMember.Phone)) return false;
+            using var stream = createMember.PhotoFile.OpenReadStream();
+           var photo =  await _attachmentService.UploadAsync(stream,createMember.PhotoFile.FileName, "MembersPhotos", ct);
             var member = _mapper.Map<Member>(createMember);
-            return await _memberRepository.AddAsync(member) > 0;
+            member.Photo = photo;
+            var result = await _memberRepository.AddAsync(member) > 0;
+            if(result == false)
+            {
+                _attachmentService.Delete(member.Photo, "MembersPhotos");
+            }
+            return result;
         }
 
         public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
@@ -38,7 +49,12 @@ namespace Gym_Management.Services.Classes
             if (member is null) return false;
            var flag = await _memberShipRepository.AnyAsync(M => M.MemberId == id&&M.EndDate>DateTime.Now);
             if (flag) return false;
-            return await _memberRepository.DeleteAsync(member, ct) > 0;
+            var result =  await _memberRepository.DeleteAsync(member, ct) > 0;
+            if(result && member.Photo is not null)
+            {
+                _attachmentService.Delete(member.Photo, "MembersPhotos");
+            }
+            return result;
 
         }
 
@@ -59,10 +75,15 @@ namespace Gym_Management.Services.Classes
 
         public async Task<MemberDetailsViewModel?> GetMemberDetailsAsync(int id, CancellationToken ct = default)
         {
-           var member = await _memberRepository.GetByIdAsync(id, ct);
+           var member = await _memberRepository.GetmemberWithCurrentPlansMemberShipAsync(id,DateTime.Now, ct);
             if (member is null) return null;
             var memberViewModel = _mapper.Map<MemberDetailsViewModel>(member);
             return memberViewModel;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberdId, CancellationToken ct = default)
+        {
+           return await _memberRepository.GetPhoeoAsync(memberdId, ct);
         }
 
         public async Task<EditMemberViewModel?> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
@@ -70,6 +91,7 @@ namespace Gym_Management.Services.Classes
            var member = await _memberRepository.FirstOrDefultAsync(M => M.Id == id,false, ct: ct);
             if (member is null) return null;
             var memberViewModel = _mapper.Map<EditMemberViewModel>(member);
+            
             return memberViewModel;
         }
 
@@ -83,5 +105,6 @@ namespace Gym_Management.Services.Classes
             return await _memberRepository.UpdateAsync(ct) > 0;
 
         }
+        
     }
 }

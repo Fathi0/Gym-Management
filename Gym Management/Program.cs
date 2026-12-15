@@ -22,10 +22,17 @@ namespace Gym_Management
             builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionREppository>();
+
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
-            
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
+
+
+
+
             builder.Services.AddAutoMapper(options =>
             {
                 options.AddProfile(new MappingProfile());

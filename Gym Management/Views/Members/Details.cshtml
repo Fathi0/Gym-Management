@@ -2,7 +2,7 @@
 
 <div class="card-r" style="margin-bottom:18px">
     <div class="profile-head">
-        <img class="avatar avatar-lg" src="~/images/default-avatar.png" />
+        <img class="avatar avatar-lg" src="@Url.Action("Picture", new { id = Model.Id })" alt="" loading="lazy" onerror="this.onerror=null;this.src='@Url.Content("~/images/default-avatar.png")'" />
         <div>
             <h2>@Model.Name</h2>
             @if (Model.MemberShipStatus is not null)
@@ -61,7 +61,7 @@
                 <i class="bi bi-info-circle"></i>
                 <div><strong>No current membership.</strong> This member can't attend until they're on a plan.</div>
             </div>
-            <a class="btn-r btn-primary-r" style="margin-top:16px;width:100%" asp-controller="Membership" asp-action="Create" asp-route-memberId="@Model.Id">
+            <a class="btn-r btn-primary-r" style="margin-top:16px;width:100%" asp-controller="Memberships" asp-action="Create" asp-route-memberId="@Model.Id">
                 <i class="bi bi-plus-lg"></i> Give a membership
             </a>
         </div>

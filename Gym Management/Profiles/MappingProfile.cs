@@ -3,6 +3,7 @@ using Gym_Management.Entites;
 using Gym_Management.ViewModels.Members;
 using Gym_Management.ViewModels.MemberShips;
 using Gym_Management.ViewModels.Plans;
+using Gym_Management.ViewModels.Sessions;
 using Gym_Management.ViewModels.Trainers;
 
 namespace Gym_Management.Profiles
@@ -15,6 +16,7 @@ namespace Gym_Management.Profiles
             MapMemberShip();
             MapTrainer();
             MapPlan();
+            MapSession();
 
         }
         private void MapMember()
@@ -61,6 +63,25 @@ namespace Gym_Management.Profiles
                 .ForMember(D => D.MemberName, opt => opt.MapFrom(S => S.Member.Name))
                 .ForMember(D => D.PlanName, opt => opt.MapFrom(S => S.Plan.Name))
             ;
+            CreateMap<Member, MemberSelectViewModel>();
+            CreateMap<Plan, PlanSelectViewModel>();
+        }
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+    .ForMember(
+        dest => dest.TrainerName,
+        opt => opt.MapFrom(src => src.Trainer.Name)
+    );
+            CreateMap<Session, SessionDetailsViewModel>()
+    .ForMember(
+        dest => dest.TrainerName,
+        opt => opt.MapFrom(src => src.Trainer.Name)
+    );
+            CreateMap<Session, EditSessionViewModel>();
+            CreateMap<EditSessionViewModel, Session>();
+            CreateMap<Trainer, TrainerSelectViewModel>();
+            CreateMap<CreateSessionViewModel, Session>();
         }
         private void MapTrainer()
         {
