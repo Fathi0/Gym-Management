@@ -1,10 +1,12 @@
 using Gym_Management.Contexts;
 using Gym_Management.DataSeeding;
+using Gym_Management.Entites.Identity;
 using Gym_Management.Profiles;
 using Gym_Management.Repositorys.classes;
 using Gym_Management.Repositorys.Interfaces;
 using Gym_Management.Services.Classes;
 using Gym_Management.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gym_Management
@@ -29,6 +31,15 @@ namespace Gym_Management
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddScoped<IAnalyticService, AnalyticService>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(config =>
+            {
+                config.User.RequireUniqueEmail = true;
+                config.Password.RequiredLength = 6;
+                config.Lockout.MaxFailedAccessAttempts = 5;
+                config.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
+            })
+                .AddEntityFrameworkStores<GymDbContext>();
 
 
 
@@ -54,8 +65,8 @@ namespace Gym_Management
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
-            app.UseAuthorization();
+            app.UseAuthentication(); // Who Are u?
+            app.UseAuthorization(); //What Can u Do?
 
             app.MapStaticAssets();
             app.MapControllerRoute(
