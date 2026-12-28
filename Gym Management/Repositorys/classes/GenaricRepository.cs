@@ -59,5 +59,9 @@ namespace Gym_Management.Repositorys.classes
             }
         }
 
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? Predicate, CancellationToken ct = default)
+        {
+           return Predicate is null ? await _dbContext.Set<TEntity>().CountAsync() : await _dbContext.Set<TEntity>().CountAsync(Predicate,ct);
+        }
     }
 }

@@ -4,6 +4,7 @@ using Gym_Management.Repositorys.classes;
 using Gym_Management.Repositorys.Interfaces;
 using Gym_Management.Services.Interfaces;
 using Gym_Management.ViewModels.Plans;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,12 +22,14 @@ namespace Gym_Management.Controllers
             _planServices = planServices;
         }
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
             var planViewModels = await _planServices.GetAllPlansAsync(ct);
             return View(planViewModels);
         }
         [HttpGet]
+        [Authorize(Roles ="SuperAdmin")]
         public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
         {
             var planViewModel = await _planServices.GetPlanToUpdateAsync(id, ct);
@@ -39,6 +42,7 @@ namespace Gym_Management.Controllers
         }
         [ValidateAntiForgeryToken]
         [HttpPost]
+        [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> Edit(int id, EditPlanViewModel plan, CancellationToken ct = default)
         {
             if (!ModelState.IsValid) return View(plan);
@@ -55,6 +59,7 @@ namespace Gym_Management.Controllers
             }
         }
         [HttpPost]
+        [Authorize(Roles = "SuperAdmin")]
         public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct = default)
         {
           var result = await  _planServices.ToggleActivateAsync(id, ct);
